@@ -1,0 +1,10 @@
+{
+  "name": "test",
+  "uiBaseUrl": "https://www.saucedemo.com",
+  "apiBaseUrl": "https://restful-booker.herokuapp.com",
+  "users": {
+    "standard": { "username": "standard_user", "password": "secret_sauce" },
+    "locked": { "username": "locked_out_user", "password": "secret_sauce" }
+  },
+  "apiAdmin": { "username": "admin", "password": "password123" }
+}

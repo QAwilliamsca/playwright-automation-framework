@@ -1,126 +1,74 @@
-# Playwright Automation Framework (JavaScript/TypeScript)
+# Playwright Automation Framework (TypeScript)
 
-A modular, scalable UI automation framework built with Playwright, designed to support cross‑browser testing, API validation, CI/CD integration, and environment‑based configuration.
+[![Playwright tests](https://github.com/QAwilliamsca/playwright-automation-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/QAwilliamsca/playwright-automation-framework/actions/workflows/playwright.yml)
 
-This project demonstrates real‑world automation practices used in modern SDET roles, including Page Object Model (POM), reusable utilities, environment variables, and integration with Azure DevOps pipelines.
+A small, working Playwright + TypeScript framework with UI and API tests, a Page Object Model, environment-based configuration, and a GitHub Actions pipeline.
 
----
+It runs against two public practice targets built for test automation, so anyone can clone it and run it:
 
-## 🚀 Features
+- **UI:** [saucedemo.com](https://www.saucedemo.com), a demo shop (login, product list, cart, checkout)
+- **API:** [Restful-Booker](https://restful-booker.herokuapp.com), a demo booking API (auth, create, read, update, delete)
 
-- Playwright UI Automation (Chromium, WebKit, Firefox)
-- Page Object Model (POM) architecture
-- Reusable utilities & helpers
-- Environment‑based configuration (dev, test, prod)
-- API testing integration using Playwright’s request context
-- Cross‑browser & cross‑device testing
-- Visual testing ready (Percy or Playwright snapshots)
-- CI/CD pipeline support (Azure DevOps or GitHub Actions)
-- Structured test reporting
-- Easy to scale and extend
+Nothing here comes from a real employer. The demo credentials are the ones those sites publish.
 
----
+## What is covered
 
-## 📁 Project Structure
+| Area | Tests | What they check |
+|---|---|---|
+| Login (UI) | 6 | valid sign-in, locked-out user, wrong password, empty fields, protected page without sign-in |
+| Inventory (UI) | 4 | six products shown, sort by name and price, cart badge count |
+| Cart and checkout (UI) | 4 | items reach the cart, buy one item end to end with the correct total, required-field errors |
+| Auth (API) | 2 | token for valid admin, no token for bad credentials |
+| Booking lifecycle (API) | 6 | create and read back, response shape, search by last name, authorised update, update without a token is refused, delete then 404 |
+| Negative cases (API) | 2 | missing booking returns 404, incomplete booking is rejected |
 
-├── tests/
-│   ├── ui/
-│   ├── api/
-│   └── regression/
-├── pages/
-│   ├── login.page.js
-│   ├── dashboard.page.js
-│   └── …
-├── utils/
-│   ├── helpers.js
-│   ├── testData.js
-│   └── env.js
-├── config/
-│   ├── dev.json
-│   ├── test.json
-│   └── prod.json
-├── playwright.config.js
-├── package.json
-└── README.md
+24 tests in total. Each one is independent: API tests create their own booking and delete it afterwards, and UI tests sign in through a fixture.
 
----
+## Structure
 
-## 🧪 Running Tests
+```
+pages/        Page Objects: one class per screen (login, inventory, cart, checkout)
+fixtures/     Playwright fixtures that hand the tests ready-made page objects and a signed-in session
+tests/ui/     UI specs
+tests/api/    API specs
+utils/        environment loader and API helpers
+config/       environment settings, selected with TEST_ENV (default: test)
+.github/      GitHub Actions workflow
+```
 
-**Install dependencies**
+## Design choices
 
+- **Page Object Model.** Selectors live in `pages/`, so a UI change is fixed in one place, and the specs read as user actions.
+- **Auto-retrying assertions.** Checks that read the page use `expect(locator)` or `expect.poll`, not one-off reads, so tests wait for the page instead of using fixed sleeps. (An early version of the cart test read the product list before the cart page had rendered; it now waits.)
+- **Selectors by test id.** saucedemo marks elements with `data-test`, which the config maps to `getByTestId`.
+- **Environment config.** `TEST_ENV=<name>` loads `config/<name>.json`. Only `test` exists here because there is only one target; adding another is one file.
+- **Practice-site quirks are documented in the tests.** For example, Restful-Booker answers a failed login with HTTP 200 and a `reason` field, and the test says so.
+
+## Running it
+
+Requires Node 20 or newer.
+
+```bash
 npm install
+npx playwright install chromium
+npm test              # UI and API
+npm run test:ui       # UI only
+npm run test:api      # API only
+npm run test:headed   # watch the browser
+npm run report        # open the HTML report
+npm run typecheck
+```
 
-**Run all tests**
-npx playwright test
+## CI
 
-**Run tests in headed mode**
-npx playwright test –headed
+`.github/workflows/playwright.yml` runs on every push to `main`, every pull request, and on demand. It type-checks, installs Chromium, runs the full suite, and uploads the HTML report as a build artifact.
 
-**Run tests in a specific browser**
-npx playwright test –project=chromium
+## Limits
 
----
+- Chromium only. Firefox and WebKit projects are one config entry each, but they are not set up here.
+- The practice sites are shared public services. They can be slow or briefly down, which can fail a run through no fault of the tests.
+- No visual regression or performance tests.
 
-## 🌐 Environment Support
+## How it was made
 
-Run tests in a specific environment:
-ENV=test npx playwright test
-
----
-
-## 🔌 API Testing Integration
-
-Example API test:
-```js
-const response = await request.get('/api/users');
-expect(response.status()).toBe(200);
-
-
-Supports:
-• CRUD operations
-• Auth flows
-• Error handling
-• Schema validation (optional)
-
-📊 Reporting
-Supports:
-• Playwright HTML report
-• Trace viewer
-• Screenshots on failure
-• Video recording (optional)
-Generate report: npx playwright show-report
-
-🔄 CI/CD Integration
-This framework is ready for:
-• Azure DevOps Pipelines
-• GitHub Actions
-• Jenkins
-• CircleCI
-Includes:
-• Install dependencies
-• Run tests
-• Publish HTML report
-• Upload traces/screenshots
-
-🧱 Tech Stack
-• Playwright
-• JavaScript / TypeScript
-• Node.js
-• Azure DevOps (optional)
-• BrowserStack (optional)
-• Percy (optional)
-
-🎯 Why This Project Matters
-This framework demonstrates:
-• Real‑world automation architecture
-• Scalable test design
-• CI/CD readiness
-• API + UI testing in one solution
-• Modern SDET engineering practices
-It reflects the same skills used to achieve an 80% increase in automation coverage in my professional role.
-
-Christine Williams
-SDET | QA Automation Engineer
-LinkedIn: https://www.linkedin.com/in/christine-williams-949b147a
-GitHub: https://github.com/QAwilliamsca
+Written with an AI coding assistant (Claude Code) under my direction. Every test was run against the live sites, repeated 5 times to check for flakiness, and one assertion was deliberately broken to confirm the suite fails when the app misbehaves.

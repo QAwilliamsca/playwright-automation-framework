@@ -21,8 +21,9 @@ Nothing here comes from a real employer. The demo credentials are the ones those
 | Auth (API) | 2 | token for valid admin, no token for bad credentials |
 | Booking lifecycle (API) | 6 | create and read back, response shape, search by last name, authorised update, update without a token is refused, delete then 404 |
 | Negative cases (API) | 2 | missing booking returns 404, incomplete booking is rejected |
+| Booking API, written from memory (API) | 3 | create returns 200 and an id, read back a created booking, unknown id returns 404 |
 
-24 tests in total. Each one is independent: API tests create their own booking and delete it afterwards, and UI tests sign in through a fixture.
+27 tests in total. Each one is independent: API tests create their own booking and delete it afterwards, and UI tests sign in through a fixture.
 
 ## Structure
 

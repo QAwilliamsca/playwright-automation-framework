@@ -2,6 +2,8 @@
 
 [![Playwright tests](https://github.com/QAwilliamsca/playwright-automation-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/QAwilliamsca/playwright-automation-framework/actions/workflows/playwright.yml)
 
+**[View the latest test report](https://qawilliamsca.github.io/playwright-automation-framework/)** (published automatically from the pipeline after every push to `main`).
+
 A small, working Playwright + TypeScript framework with UI and API tests, a Page Object Model, environment-based configuration, and a GitHub Actions pipeline.
 
 It runs against two public practice targets built for test automation, so anyone can clone it and run it:
